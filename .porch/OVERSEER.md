@@ -1,45 +1,34 @@
 # Choir Of One: Overseer notes
 
-Added to Porch on 2026-11-17.
-
 ## State
 
-- Inspected revision: `8089a9abacff2574d5cc10fbe7a0ae25cc5e5f1c`.
-- The app records sung and whistled takes, then makes a song rendition and face-wall film.
-- Mac: `sethgho@100.64.185.78`, macOS 26.6.2 (25G83), M3 Pro arm64, 11 cores, 36 GiB RAM. Existing SSH host trust works.
-- Installed: Git 2.54.0 via `/usr/bin/git`, shared Bun 1.3.5 at `/Users/sethgho/.bun/bin/bun`, ffmpeg 8.1.1 at `/opt/homebrew/bin/ffmpeg` with libx264/AAC, Chrome 157.0.8103.79 at `/Applications/Google Chrome.app`, and tmux.
-- Preserved checkout: `/Users/sethgho/Trials/choir-of-one`, at the inspected commit. Tracked files and package/lockfile hashes remain unchanged.
-- Initial approved frozen, scripts-disabled install failed because Bun 1.3.5 cannot read lockfile version 2. Preserved `.trial-cache/` and `trial-logs/{baseline.txt,install.log,install-exit.txt}`.
-- Latest job `bun-local-retry` ran the unchanged approved proposal and stopped with exit 1 at `STOP: review existing config: /Users/sethgho/.npmrc`.
-- It downloaded no archive and created no isolated binary, new dependency retry, doctor output, server, or tmux session. Shared Bun remains 1.3.5. Existing cache/logs preserved.
-- Port 4173 has no listener. The app is NOT running. No PID or stop action exists.
-- Latest free disk: 34.13 GiB, below the chosen 35 GiB reserve. No disk cleanup was performed.
-- Transcript: `/home/wilson/porch-files/out/choir-of-one/bun-local-retry-transcript.txt`.
-- No recording, song access, rendering, model downloads, or release occurred.
-- Read-only research established Bun 1.4.0 as the minimum stable release for lockfile version 2; recommend isolated 1.4.4. Actual installation compatibility remains untested.
-- Official archive: `https://github.com/oven-sh/bun/releases/download/bun-v1.4.4/bun-darwin-aarch64.zip`, 40,323,673 bytes, SHA-256 `c240d7f0ccb90c263a849fcdb09b7ee62630d921348ed6aafda86b9d577bc510`. Official checksum text and release API agree; publisher signature trust chain not verified.
-- All 26 locked package versions resolved in registry metadata with matching integrity values.
-- Report and reviewed commands: `/home/wilson/porch-files/out/choir-of-one/bun-compat-plan.md` and `bun-compat-proposed.sh`. Script passed bash syntax and ShellCheck checks during research.
-- Server binds to `127.0.0.1:4173`; media stays in ignored `projects/`. Resource minimums unspecified.
-- No application analytics, uploads, accounts, keys, or paid services found for the basic trial. Dependency/browser telemetry not audited.
-- Doctor checks Swift availability without compilation. Optional Demucs uses unpinned packages and approximately 2 GB downloads; excluded.
-- Two commercial-song MP3s exist at repo root despite README wording. Do not use or distribute them. Rendering overwrites existing work and film.
+- Inspected code revision: `8089a9abacff2574d5cc10fbe7a0ae25cc5e5f1c`.
+- App records sung/whistled takes, then makes a song rendition and face-wall film.
+- Mac: `sethgho@100.64.185.78`, macOS 26.6.2, M3 Pro arm64, 36 GiB RAM. Existing SSH host trust works.
+- Host tools: Bun 1.3.5, Git 2.54.0, ffmpeg 8.1.1 with libx264/AAC, Chrome 157.0.8103.79, tmux.
+- Preserved Mac checkout: `/Users/sethgho/Trials/choir-of-one`, inspected revision, unchanged tracked files/package hashes. Existing `.trial-cache/` and `trial-logs/` remain.
+- First dependency install failed: Bun 1.3.5 cannot read lockfile version 2. A subsequent isolated Bun attempt stopped before downloading at the existing `/Users/sethgho/.npmrc` guard.
+- Read-only research verified Bun 1.4.0 minimum stable lockfile-v2 support; recommend 1.4.4. All 26 pinned package versions resolve with matching registry integrity. Execution remains untested.
+- Official Bun archive: `https://github.com/oven-sh/bun/releases/download/bun-v1.4.4/bun-darwin-aarch64.zip`, size 40323673, SHA256 `c240d7f0ccb90c263a849fcdb09b7ee62630d921348ed6aafda86b9d577bc510`. Official checksum/API agree; signature trust chain not verified.
+- Seth requested Docker instead. Job `docker-trial` verified Docker 29.8.2 responds in the `orbstack` context.
+- Docker job stopped before downloads/builds/startup: 34.03 GiB free, below the unchanged 35 GiB chosen reserve. Estimated images/build-cache use: 5–7 GiB, not measured.
+- No Docker image downloaded/built, no container started, no host settings changed. Port 4173 has no listener. No application is running.
+- No doctor/HTTP/recording/render/model/Swift compilation work occurred. No release or push.
+- Reports under `/home/wilson/porch-files/out/choir-of-one/`: `bun-compat-plan.md`, `bun-compat-proposed.sh`, `bun-local-retry-transcript.txt`, `docker-preflight.txt`.
+- Server hardcodes loopback; container support needs a validated internal listener setting while preserving loopback default and localhost Host/Origin checks.
+- Media belongs in ignored `projects/`. Two commercial-song MP3s are bundled at repo root; do not use/distribute/include in build context. Render replaces existing work/film.
 
 ## Decisions
 
-- Seth approved prerequisite checks, initial isolated install/startup, and then the isolated Bun 1.4.4 bounded retry. The retry reached its configuration stop condition before downloading or installing anything.
-- Project deployment policy is now yolo, but it does not override explicit trial limits, failed checks, or tool guards.
-- Do not read or expose `.npmrc` credentials, remove/modify that file, or bypass its configuration stop silently.
-- Do not lower the disk reserve or delete files by assumption. Disk cleanup requires approval.
-- Prefer trial-local Bun 1.4.4, not shared upgrades or lockfile changes. Verify pinned size and checksum before execution.
-- Reviewed bounds: one 300-second frozen, scripts-disabled dependency retry; 90-second doctor; 35 GiB reserve and post-install 1 GiB growth guard. Disk guards are local safety choices, not upstream requirements or quotas.
-- Startup only after successful required checks, in a unique tmux foreground pane with runtime installs disabled. Check loopback listener, `/`, and `/app.js`; stop only the new server on startup failure.
-- Preserve checkout, logs, and cache. Recording, song access, rendering, models, browser downloads, Swift compilation, shared-tool/profile changes, services, public exposure, spending, cleanup, and pushes remain outside the trial action.
-- Later Seth supplies his song and records takes with headphones. Check 20 seconds of sound before film and review words first. Seth judges sound.
+- Seth approved earlier bounded install/startup attempts and now requested a Docker trial. Failed checks still require resolution; yolo deployment policy does not override them.
+- Prefer Docker isolation over host Bun/npm changes. Do not modify/read out credentials from `.npmrc`, install host tools, or alter shell profiles.
+- Proposed Docker support: official digest-pinned ARM64 images, Bun 1.4.4, container Chromium/ffmpeg, frozen scripts-disabled dependencies, non-root user, dedicated trial media bind mount, host publish only `127.0.0.1:4173`.
+- Exclude credentials, .git, logs/cache/node_modules and all media from build context. No privileged mode, Docker socket, host devices, camera/microphone access, shared-tool updates, models, browser downloads on host, services, public exposure, spending, or cleanup.
+- Recording, song access, rendering, and Swift compilation are excluded from startup work. Seth later records his own takes with headphones and supplies a song. Review words and a 20-second sound sample before film; Seth judges sound.
+- The 35 GiB reserve is Wilson's conservative safety choice, NOT an application or Docker requirement. Do not lower it silently or delete data.
 
 ## Next
 
-- Resolve both blockers before another attempt: existing user `.npmrc` and free disk below the reserve.
-- If requested, inspect only redacted configuration names or propose a documented config-isolation method; never print registry tokens.
-- Obtain an explicit decision for any changed retry plan or disk-reserve adjustment. No automatic retry or destructive cleanup.
-- The local browser URL remains inactive: `http://127.0.0.1:4173`.
+- Ask Seth for an explicit decision to use a 25 GiB reserve for the Docker trial instead of requiring disk cleanup. Expected 5–7 GiB growth would leave about 27–29 GiB; estimate remains uncertain.
+- If approved, prepare/run minimal Docker support with bounded builds, disk checks, and doctor/HTTP checks only. Stop on failing checks; preserve prior artifacts. Do not remove existing images/caches/files.
+- App URL remains inactive: `http://127.0.0.1:4173`.
