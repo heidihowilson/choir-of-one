@@ -2,33 +2,38 @@
 
 ## State
 
-- Inspected code revision: `8089a9abacff2574d5cc10fbe7a0ae25cc5e5f1c`.
+- Mac-local Docker trial is RUNNING and healthy at `http://127.0.0.1:4173` on Seth's Mac, `sethgho@100.64.185.78`.
+- Docker context `orbstack`; container `choir-trial-d8a3vn`; tag `choir-of-one:trial-d8a3vn`.
+- Image ID `sha256:e579591f2ff1a2edf64f580eaa663878c81e6ab8f31d749bf7b2510edb6fa7f6`.
+- Source commit `7feaa4674a32ee40ff98a80ca7acb1a1c08be9a8`, local branch `trial/docker-startup`. No push/PR made.
+- Mac staging `/Users/sethgho/Trials/choir-docker.D8A3vN`; logs in `logs/`; dedicated `projects/` bind mount maps to `/app/projects`.
+- Latest free disk 32.71 GiB at 2026-11-17 20:30:45 UTC, above approved 25 GiB reserve. Final image about 1.26 GB; full cache use not measured. Build took about 67 seconds.
+- Typecheck and all 12 tests passed, including four settings/security tests. Doctor passed with container Chromium 156.0.8078.79 and ffmpeg H.264/AAC. Optional splitter/face finder unavailable; no fixes/models downloaded.
+- `/` and `/app.js` returned 200 with expected content. Container health passed. Docker inspect and Mac lsof verified ONLY `127.0.0.1:4173` published. Invalid Host returned 403; Origin protections unit-tested without mutation requests.
+- Runtime non-root bun UID/GID1000; 2 CPUs, 4 GiB memory, no extra swap, 256 PIDs, 256 MiB shared memory, two 10 MB log files. Capabilities dropped, no-new-privileges set. No privileged mode, host devices, or Docker socket mount.
+- Startup ONLY is tested. Recording, song processing, and rendering remain untested. No recording, song access, rendering, models, Python/Demucs, Swift compilation, public exposure, or shared-tool upgrade occurred.
+- Result/evidence: `/home/wilson/porch-files/out/choir-of-one/docker-run/result.md` and sibling files.
+
+## Code and history
+
 - App records sung/whistled takes, then makes a song rendition and face-wall film.
-- Mac: `sethgho@100.64.185.78`, macOS 26.6.2, M3 Pro arm64, 36 GiB RAM. Existing SSH host trust works.
-- Host tools: Bun 1.3.5, Git 2.54.0, ffmpeg 8.1.1 with libx264/AAC, Chrome 157.0.8103.79, tmux.
-- Preserved Mac checkout: `/Users/sethgho/Trials/choir-of-one`, inspected revision, unchanged tracked files/package hashes. Existing `.trial-cache/` and `trial-logs/` remain.
-- First dependency install failed: Bun 1.3.5 cannot read lockfile version 2. A subsequent isolated Bun attempt stopped before downloading at the existing `/Users/sethgho/.npmrc` guard.
-- Read-only research verified Bun 1.4.0 minimum stable lockfile-v2 support; recommend 1.4.4. All 26 pinned package versions resolve with matching registry integrity. Execution remains untested.
-- Official Bun archive: `https://github.com/oven-sh/bun/releases/download/bun-v1.4.4/bun-darwin-aarch64.zip`, size 40323673, SHA256 `c240d7f0ccb90c263a849fcdb09b7ee62630d921348ed6aafda86b9d577bc510`. Official checksum/API agree; signature trust chain not verified.
-- Seth requested Docker instead. Job `docker-trial` verified Docker 29.8.2 responds in the `orbstack` context.
-- Docker job stopped before downloads/builds/startup: 34.03 GiB free, below the unchanged 35 GiB chosen reserve. Estimated images/build-cache use: 5–7 GiB, not measured.
-- No Docker image downloaded/built, no container started, no host settings changed. Port 4173 has no listener. No application is running.
-- No doctor/HTTP/recording/render/model/Swift compilation work occurred. No release or push.
-- Reports under `/home/wilson/porch-files/out/choir-of-one/`: `bun-compat-plan.md`, `bun-compat-proposed.sh`, `bun-local-retry-transcript.txt`, `docker-preflight.txt`.
-- Server hardcodes loopback; container support needs a validated internal listener setting while preserving loopback default and localhost Host/Origin checks.
-- Media belongs in ignored `projects/`. Two commercial-song MP3s are bundled at repo root; do not use/distribute/include in build context. Render replaces existing work/film.
+- Added ARM64 official digest-pinned Bun1.4.4 Dockerfile and exact-file context allowlist. Transferred 31 verified files, no media/credentials/.git/.porch/.npmrc/cache/dependencies/logs.
+- Added validated `CHOIR_LISTEN`, keeping loopback default and independent localhost Host/Origin checks.
+- Added validated `CHOIR_CHROMIUM_EXECUTABLE`; doctor/capture share the installed-browser launcher. Frozen dependencies and lockfile unchanged.
+- Preserved original Mac checkout `/Users/sethgho/Trials/choir-of-one` at `8089a9abacff2574d5cc10fbe7a0ae25cc5e5f1c`, cache and prior logs unchanged.
+- Original host Bun1.3.5 failed on lockfile v2. Native retry stopped at existing user .npmrc. Seth switched to Docker and explicitly approved reducing the reserve from35 to25GiB. Those blockers are resolved by the container path and approved reserve, not host changes.
+- Host: macOS26.6.2, M3 Pro arm64,36GiB RAM. Docker29.8.2 already installed under OrbStack. Existing SSH trust used.
+- Two commercial-song MP3s exist at repo root; never use/distribute/include in context. Rendering overwrites prior work/film. Media remains ignored by git.
 
 ## Decisions
 
-- Seth approved earlier bounded install/startup attempts and now requested a Docker trial. Failed checks still require resolution; yolo deployment policy does not override them.
-- Prefer Docker isolation over host Bun/npm changes. Do not modify/read out credentials from `.npmrc`, install host tools, or alter shell profiles.
-- Proposed Docker support: official digest-pinned ARM64 images, Bun 1.4.4, container Chromium/ffmpeg, frozen scripts-disabled dependencies, non-root user, dedicated trial media bind mount, host publish only `127.0.0.1:4173`.
-- Exclude credentials, .git, logs/cache/node_modules and all media from build context. No privileged mode, Docker socket, host devices, camera/microphone access, shared-tool updates, models, browser downloads on host, services, public exposure, spending, or cleanup.
-- Recording, song access, rendering, and Swift compilation are excluded from startup work. Seth later records his own takes with headphones and supplies a song. Review words and a 20-second sound sample before film; Seth judges sound.
-- The 35 GiB reserve is Wilson's conservative safety choice, NOT an application or Docker requirement. Do not lower it silently or delete data.
+- Keep this one healthy Mac-local trial container running. Deployment policy yolo; no pending decision is needed for startup.
+- Preserve existing files/images/caches. No deletion/cleanup, host npm/Bun/profile changes, services, credential changes, spending, models, or public exposure.
+- Maintain 25GiB free-space reserve for future trial work. Do not silently lower it.
+- Recording and rendering were outside startup scope. Seth later supplies his own song and records his own takes with headphones; review film words and20seconds of sound before film. Seth judges sound.
 
 ## Next
 
-- Ask Seth for an explicit decision to use a 25 GiB reserve for the Docker trial instead of requiring disk cleanup. Expected 5–7 GiB growth would leave about 27–29 GiB; estimate remains uncertain.
-- If approved, prepare/run minimal Docker support with bounded builds, disk checks, and doctor/HTTP checks only. Stop on failing checks; preserve prior artifacts. Do not remove existing images/caches/files.
-- App URL remains inactive: `http://127.0.0.1:4173`.
+- Seth can open the URL in Chrome on his Mac. Explain that startup checks do not prove recording/rendering.
+- Stop on the Mac with `docker --context orbstack stop choir-trial-d8a3vn`.
+- Address any trial issue within the same isolation limits. Preserve media before later approved removal.
