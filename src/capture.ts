@@ -4,23 +4,9 @@
  * Needs a Chromium-family browser installed (Chrome, Edge or Chromium) and ffmpeg with libx264 and aac.
  */
 import { join } from "node:path";
-import { chromium, type Browser } from "playwright-core";
+import { openBrowser } from "./browser.ts";
 
 const PAGE = `<!doctype html><meta charset="utf-8"><title>film</title><div id="root"></div><script type="module" src="film.js"></script>`;
-
-async function open(): Promise<Browser> {
-  const args = ["--enable-gpu", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"];
-  let last: unknown;
-  // the installed browser, not a downloaded one: nothing extra to fetch
-  for (const channel of ["chrome", "msedge", "chromium"]) {
-    try {
-      return await chromium.launch({ channel, headless: true, args });
-    } catch (e) {
-      last = e;
-    }
-  }
-  throw new Error(`no browser to draw the film in: install Google Chrome, Microsoft Edge or Chromium (${(last as Error).message.split("\n")[0]})`);
-}
 
 /**
  * Draw the film whose data is in `dir` (wall.json and what it names) and write it to `out` with `sound`.
@@ -44,7 +30,7 @@ export async function capture(dir: string, sound: string, out: string, on: (done
       return new Response("not found", { status: 404 });
     },
   });
-  const browser = await open();
+  const browser = await openBrowser(["--enable-gpu", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"]);
   try {
     const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
     const said: string[] = [];

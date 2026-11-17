@@ -10,11 +10,12 @@ import { extname, join, resolve, sep } from "node:path";
 import { make, stemsAvailable, type MakeOptions, type Progress } from "./src/make.ts";
 import { checkScript, defaultScript, readScript, writeScript } from "./src/script.ts";
 import type { JobView, MakeRequest, ProjectView, TakesFile } from "./web/api.ts";
+import { foreign, listener } from "./src/settings.ts";
 
 const ROOT = import.meta.dir;
 const PROJECTS = join(ROOT, "projects");
 const PORT = Number(process.env.PORT ?? 4173);
-const HOST = "127.0.0.1";
+const HOST = listener(process.env.CHOIR_LISTEN);
 const DEV = process.env.DEV === "1";
 
 const PROJECT = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
@@ -212,17 +213,8 @@ async function sendFile(req: Request, path: string, type: string): Promise<Respo
   return new Response(file.slice(from, to + 1), { status: 206, headers: { ...headers, "content-range": `bytes ${from}-${to}/${size}` } });
 }
 
-/** the page and API are for this machine only: refuse other hosts (DNS rebinding) and other sites' pages */
-function foreign(req: Request): boolean {
-  const ok = [`${HOST}:${PORT}`, `localhost:${PORT}`];
-  const host = req.headers.get("host");
-  if (host && !ok.includes(host)) return true;
-  const origin = req.headers.get("origin");
-  return req.method !== "GET" && req.method !== "HEAD" && origin !== null && !ok.some((o) => origin === `http://${o}`);
-}
-
 async function handle(req: Request): Promise<Response> {
-  if (foreign(req)) return fail(403, "this app only answers its own page");
+  if (foreign(req, PORT)) return fail(403, "this app only answers its own page");
   const url = new URL(req.url), path = url.pathname, method = req.method === "HEAD" ? "GET" : req.method;
 
   if (path === "/" && method === "GET") {

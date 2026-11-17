@@ -4,7 +4,7 @@
  * `--json` prints one object: { ok, checks: [{ name, ok, needed, detail, fix? }] }. Exit code 1 if
  * something needed is missing.
  */
-import { chromium } from "playwright-core";
+import { openBrowser } from "../src/browser.ts";
 
 interface Check {
   name: string;
@@ -35,16 +35,15 @@ checks.push({
   fix: mac ? "brew install ffmpeg" : "install ffmpeg with libx264 from your package manager (apt install ffmpeg) or https://ffmpeg.org/download.html",
 });
 
-let browser = "";
-for (const channel of ["chrome", "msedge", "chromium"]) {
-  try {
-    const b = await chromium.launch({ channel, headless: true });
-    browser = `${channel} ${b.version()}`;
-    await b.close();
-    break;
-  } catch {}
+let browser = "", browserError = "";
+try {
+  const b = await openBrowser();
+  browser = `Chromium-family browser ${b.version()}`;
+  await b.close();
+} catch (error) {
+  browserError = String(error).split("\n")[0];
 }
-checks.push({ name: "browser", ok: !!browser, needed: true, detail: browser || "no Chrome, Edge or Chromium found", fix: "install Google Chrome: https://www.google.com/chrome/ (the film is drawn in it; recording also works best in it)" });
+checks.push({ name: "browser", ok: !!browser, needed: true, detail: browser || browserError, fix: "install Chrome or Chromium; for a custom path, set CHOIR_CHROMIUM_EXECUTABLE to its absolute executable file" });
 
 const demucs = Bun.which("demucs"), uvx = Bun.which("uvx");
 checks.push({
